@@ -1,3 +1,4 @@
 fastapi==0.115.*
 uvicorn==0.56.*  # 0.32 fails with --workers on Windows (WinError 10022)
 psutil==6.*
+prometheus-client==0.21.*

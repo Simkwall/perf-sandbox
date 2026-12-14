@@ -108,5 +108,21 @@ k6 run k6/smoke.js
 k6 run -e MAX_RATE=600 k6/breakpoint.js
 ```
 
+### Metrics in Grafana (Grafana Cloud)
+
+- The app exposes Prometheus metrics at `/metrics`: server-side RPS, errors and latency per handler,
+  requests in progress, RSS and CPU per process. With `--workers N` set `PROMETHEUS_MULTIPROC_DIR`
+  to an empty directory so all processes are aggregated.
+- Grafana Alloy scrapes `/metrics` and Windows host metrics (CPU per core, memory) every 5 s
+  and remote-writes them to Grafana Cloud.
+- `run-k6.ps1` runs a k6 script with Prometheus remote write (credentials from `.env`, not in git).
+  Trends are sent as native histograms, so p95/p99 are computed per time window, not since test start.
+  Each run gets a `testid` label.
+- Dashboard: `grafana/perf-sandbox-dashboard.json` (k6 outside, server inside, host).
+
+```powershell
+.\run-k6.ps1 k6/stress.js
+```
+
 `BASE_URL` overrides the target: `k6 run -e BASE_URL=http://host:8000 k6/load.js`.
 Live dashboard: set `K6_WEB_DASHBOARD=true` and open http://127.0.0.1:5665.
