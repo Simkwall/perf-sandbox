@@ -2,7 +2,7 @@
   "title": "perf-sandbox: load vs server",
   "uid": "perf-sandbox",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 5,
   "time": {
     "from": "now-30m",
     "to": "now"
@@ -98,7 +98,8 @@
           "expr": "sum(k6_vus{testid=~\"$testid\"})",
           "legendFormat": "VUs"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -140,7 +141,7 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "sum by (name) (rate(k6_http_reqs_total{testid=~\"$testid\"}[$__rate_interval]))",
+          "expr": "sum by (name) (rate(k6_http_reqs_total{testid=~\"$testid\"}[30s]))",
           "legendFormat": "{{name}}"
         },
         {
@@ -149,10 +150,20 @@
             "uid": "${DS}"
           },
           "refId": "B",
-          "expr": "sum(rate(k6_dropped_iterations_total{testid=~\"$testid\"}[$__rate_interval]))",
+          "expr": "sum(rate(k6_dropped_iterations_total{testid=~\"$testid\"}[30s]))",
           "legendFormat": "dropped iterations/s"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS}"
+          },
+          "refId": "T",
+          "expr": "sum(rate(k6_http_reqs_total{testid=~\"$testid\"}[30s]))",
+          "legendFormat": "total"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -194,10 +205,11 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "(sum by (name) (rate(k6_http_reqs_total{testid=~\"$testid\",expected_response=\"false\"}[$__rate_interval]))) or vector(0)",
+          "expr": "(sum by (name) (rate(k6_http_reqs_total{testid=~\"$testid\",expected_response=\"false\"}[30s]))) or vector(0)",
           "legendFormat": "{{name}} errors/s"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -239,7 +251,7 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (name) (rate(k6_http_req_duration_seconds{testid=~\"$testid\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (name) (rate(k6_http_req_duration_seconds{testid=~\"$testid\"}[30s])))",
           "legendFormat": "{{name}} p95"
         },
         {
@@ -248,10 +260,11 @@
             "uid": "${DS}"
           },
           "refId": "B",
-          "expr": "histogram_quantile(0.99, sum by (name) (rate(k6_http_req_duration_seconds{testid=~\"$testid\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (name) (rate(k6_http_req_duration_seconds{testid=~\"$testid\"}[30s])))",
           "legendFormat": "{{name}} p99"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -293,7 +306,7 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_waiting_seconds{testid=~\"$testid\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_waiting_seconds{testid=~\"$testid\"}[30s])))",
           "legendFormat": "waiting (server)"
         },
         {
@@ -302,7 +315,7 @@
             "uid": "${DS}"
           },
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_connecting_seconds{testid=~\"$testid\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_connecting_seconds{testid=~\"$testid\"}[30s])))",
           "legendFormat": "connecting"
         },
         {
@@ -311,10 +324,11 @@
             "uid": "${DS}"
           },
           "refId": "C",
-          "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_blocked_seconds{testid=~\"$testid\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_blocked_seconds{testid=~\"$testid\"}[30s])))",
           "legendFormat": "blocked (generator)"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "row",
@@ -368,10 +382,20 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "sum by (handler) (rate(app_requests_total{job=\"perf-sandbox\"}[$__rate_interval]))",
+          "expr": "sum by (handler) (rate(app_requests_total{job=\"perf-sandbox\"}[30s]))",
           "legendFormat": "{{handler}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS}"
+          },
+          "refId": "T",
+          "expr": "sum(rate(app_requests_total{job=\"perf-sandbox\"}[30s]))",
+          "legendFormat": "total"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -413,10 +437,11 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, handler) (rate(app_request_duration_seconds_bucket{job=\"perf-sandbox\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, handler) (rate(app_request_duration_seconds_bucket{job=\"perf-sandbox\"}[30s])))",
           "legendFormat": "{{handler}}"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -461,7 +486,8 @@
           "expr": "sum(app_requests_in_progress{job=\"perf-sandbox\"})",
           "legendFormat": "in progress"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -506,7 +532,8 @@
           "expr": "app_process_cpu_percent{job=\"perf-sandbox\"} > 0",
           "legendFormat": "pid {{pid}}"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -560,7 +587,8 @@
           "expr": "sum(app_leak_bytes{job=\"perf-sandbox\"})",
           "legendFormat": "leak (all processes)"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -602,10 +630,11 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "(sum by (handler) (rate(app_requests_total{job=\"perf-sandbox\",status=~\"5..\"}[$__rate_interval]))) or vector(0)",
+          "expr": "(sum by (handler) (rate(app_requests_total{job=\"perf-sandbox\",status=~\"5..\"}[30s]))) or vector(0)",
           "legendFormat": "{{handler}}"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "row",
@@ -659,10 +688,11 @@
             "uid": "${DS}"
           },
           "refId": "A",
-          "expr": "100 * (1 - avg by (core) (rate(windows_cpu_time_total{mode=\"idle\"}[$__rate_interval])))",
+          "expr": "100 * (1 - avg by (core) (rate(windows_cpu_time_total{mode=\"idle\"}[30s])))",
           "legendFormat": "core {{core}}"
         }
-      ]
+      ],
+      "interval": "5s"
     },
     {
       "type": "timeseries",
@@ -707,7 +737,8 @@
           "expr": "windows_memory_available_bytes",
           "legendFormat": "available"
         }
-      ]
+      ],
+      "interval": "5s"
     }
   ]
 }

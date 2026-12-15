@@ -68,6 +68,33 @@ The last 30 s (500-600 req/s) are only ~30% of all requests, so the calm start d
 "Holds 600 req/s" has to be confirmed with latency over time and a plateau test
 (`constant-arrival-rate` at the target rate).
 
+### 5. Stress in steps: throughput depends on the request mix
+
+`k6/stress.js`, one process, closed model: 20 → 60 → 100 VUs (2 min each), then back to 20.
+One player session = `/lobby` + `/battle/calc` + `/match/join` with ~1 s of think time.
+
+![Stress run, one server process](docs/img/stress-1-process.png)
+
+| VUs | Total RPS | battle p95 (k6) | CPU of the process |
+|---|---|---|---|
+| 20 | ~50 | ~0.18 s | ~15% |
+| 60 | ~115 | ~0.56 s | ~50% |
+| 100 | ~157 | ~0.85-0.95 s | up to ~86% |
+| back to 20 | ~49 | ~0.2 s | ~11% |
+
+- No HTTP errors at any step, but the battle SLO (p95 < 300 ms) already breaks at 60 VUs.
+  The test fails on thresholds, not on errors.
+- RPS grows slower than VUs: from 60 VUs on requests queue, so each iteration gets longer
+  and the closed model slows its own load down.
+- 157 req/s is not above the ~120 req/s ceiling from finding 1: that ceiling is for `/battle/calc` only.
+  Here only one request in three is a battle (~52 battle/s). A capacity number means nothing
+  without the request mix.
+- Latency grows long before 100% CPU: `battle_calc` is a sync handler, requests wait for the GIL,
+  including the cheap `/lobby`.
+- The process uses about one core, but the per-core host graph shows the load spread over all
+  cores: Windows moves the thread between cores. Look at CPU per process, not only per core.
+- After the load drops back to 20 VUs, latency recovers within ~30 s.
+
 ## Open questions and next steps
 
 - 4 processes gave **more than 4x** the throughput of one. Not explained yet: GIL contention
